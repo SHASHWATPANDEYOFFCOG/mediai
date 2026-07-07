@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# Disable the HTTP rate-limit middleware during tests. The limiter keeps per-client
+# state for the whole session, so requests accumulated across many tests can trip a
+# 429 in an unrelated test (flaky on fast CI). Set before the app is imported so the
+# cached settings pick it up. The RateLimiter class itself is unit-tested directly.
+os.environ.setdefault("MEDIAI_RATE_LIMIT_ENABLED", "false")
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
