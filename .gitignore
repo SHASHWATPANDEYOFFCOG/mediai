@@ -1,0 +1,88 @@
+# ─────────────────────────────────────────────────────────────
+# Secrets & environment  (NEVER commit real credentials or PHI)
+# ─────────────────────────────────────────────────────────────
+.env
+.env.*
+# The template IS meant to be committed (inline comments are NOT allowed on pattern lines).
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ─────────────────────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+dist/
+build/
+pip-wheel-metadata/
+
+# ─────────────────────────────────────────────────────────────
+# Node / Next.js / TypeScript
+# ─────────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+.turbo/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.eslintcache
+
+# ─────────────────────────────────────────────────────────────
+# Data / models / artifacts  (never commit PHI or model weights)
+# ─────────────────────────────────────────────────────────────
+*.pdf
+*.png
+*.jpg
+*.jpeg
+!frontend/**/*.svg
+# Allow committed screenshots/demo assets
+!docs/media/**
+data/uploads/
+data/artifacts/
+models/
+*.gguf
+*.safetensors
+*.bin
+
+# ─────────────────────────────────────────────────────────────
+# Infra / local state
+# ─────────────────────────────────────────────────────────────
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.log
+
+# ─────────────────────────────────────────────────────────────
+# IDE / OS
+# ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.qodo/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,266 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MediAI reasoning rules — DATA, not code (Phase 2, heuristic provider).
+#
+# These transparent rules map patterns of *flagged lab values* to candidate
+# conditions. They are the CPU-default reasoner and also serve as a safe,
+# auditable baseline the MedGemma provider is compared against.
+#
+# ⚠️  DEMONSTRATION LOGIC ONLY. Simplified associations for a portfolio prototype;
+#     NOT a diagnostic algorithm. Real differential diagnosis needs history, exam,
+#     imaging, and clinician judgement. Decision support, not diagnosis.
+#
+# Matching:
+#   direction: low       → flag in {low, critical_low}
+#              high      → flag in {high, critical_high}
+#              critical  → flag in {critical_low, critical_high}
+#              abnormal  → any abnormal flag
+#   required:  ALL must match for the rule to fire.
+#   any_of:    if present, at least one must match.
+#   supporting:optional; each present raises confidence and is added as evidence.
+#
+# Confidence = min(max_confidence, base_confidence + per_support * n_supporting_present),
+#   then tempered by evidence extraction confidence and global calibration temperature.
+# A rule whose evidence includes a critical flag is marked `urgent`.
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "2026-07-01"
+source_note: >
+  Demonstration reasoning rules for the MediAI portfolio prototype. Simplified lab→condition
+  associations from public educational sources. Not a diagnostic algorithm.
+
+rules:
+  - id: anemia
+    condition: Anemia
+    icd10: D64.9
+    required:
+      - {analyte: hemoglobin, direction: low}
+    supporting:
+      - {analyte: hematocrit, direction: low}
+      - {analyte: rbc, direction: low}
+    base_confidence: 0.6
+    per_support: 0.13
+    max_confidence: 0.9
+    patient: "Your hemoglobin (the part of blood that carries oxygen) is below the normal range. This is called anemia and can cause tiredness, weakness, or shortness of breath."
+    clinician: "Low Hb consistent with anemia. Suggest CBC indices (MCV), reticulocyte count, and iron studies (ferritin/TSAT) to characterize (micro/normo/macrocytic)."
+    next_steps: "Iron studies, B12/folate, reticulocyte count; correlate with bleeding/nutrition history."
+
+  - id: thrombocytopenia
+    condition: Thrombocytopenia
+    icd10: D69.6
+    required:
+      - {analyte: platelets, direction: low}
+    base_confidence: 0.7
+    per_support: 0.0
+    max_confidence: 0.85
+    patient: "Your platelet count (cells that help blood clot) is low. This may increase bruising or bleeding."
+    clinician: "Low platelets. Review smear for clumping/pseudothrombocytopenia; assess bleeding risk; consider meds, infection, splenomegaly, marrow causes."
+    next_steps: "Repeat with citrate tube if borderline; peripheral smear."
+
+  - id: leukocytosis
+    condition: Leukocytosis (possible infection/inflammation)
+    icd10: D72.829
+    required:
+      - {analyte: wbc, direction: high}
+    base_confidence: 0.55
+    per_support: 0.0
+    max_confidence: 0.8
+    patient: "Your white blood cell count is elevated. This often happens with infection, inflammation, or stress."
+    clinician: "Leukocytosis. Correlate with differential, fever, and clinical context; consider infection/inflammation, steroids, or hematologic causes if marked."
+    next_steps: "WBC differential; clinical correlation for infection/inflammation."
+
+  - id: leukopenia
+    condition: Leukopenia
+    icd10: D72.819
+    required:
+      - {analyte: wbc, direction: low}
+    base_confidence: 0.6
+    per_support: 0.0
+    max_confidence: 0.8
+    patient: "Your white blood cell count is low, which can affect the body's ability to fight infection."
+    clinician: "Leukopenia. Consider viral suppression, drugs, autoimmune, marrow causes; review differential (neutropenia risk)."
+    next_steps: "Differential to quantify neutrophils; medication review."
+
+  - id: hyperglycemia_dm
+    condition: Hyperglycemia / possible diabetes mellitus
+    icd10: R73.9
+    any_of:
+      - {analyte: glucose_fasting, direction: high}
+      - {analyte: hba1c, direction: high}
+    supporting:
+      - {analyte: hba1c, direction: high}
+      - {analyte: glucose_fasting, direction: high}
+    base_confidence: 0.55
+    per_support: 0.15
+    max_confidence: 0.9
+    patient: "Your blood sugar measures are higher than normal. Sustained high blood sugar can indicate prediabetes or diabetes."
+    clinician: "Hyperglycemia. If HbA1c ≥6.5% or FPG ≥126 mg/dL on repeat, meets diabetes thresholds; assess symptoms and confirm per ADA criteria."
+    next_steps: "Confirm with repeat FPG/HbA1c; assess diabetes risk factors and end-organ status."
+
+  - id: dyslipidemia
+    condition: Dyslipidemia
+    icd10: E78.5
+    any_of:
+      - {analyte: ldl, direction: high}
+      - {analyte: total_cholesterol, direction: high}
+      - {analyte: triglycerides, direction: high}
+    supporting:
+      - {analyte: hdl, direction: low}
+      - {analyte: total_cholesterol, direction: high}
+      - {analyte: triglycerides, direction: high}
+    base_confidence: 0.55
+    per_support: 0.12
+    max_confidence: 0.88
+    patient: "Your cholesterol/lipid levels are outside the target range, which can raise cardiovascular risk over time."
+    clinician: "Dyslipidemia. Estimate ASCVD risk; consider lifestyle and statin therapy per guideline; assess secondary causes."
+    next_steps: "ASCVD risk estimation; fasting lipid confirmation; lifestyle/statin per guideline."
+
+  - id: hypothyroidism
+    condition: Primary hypothyroidism (elevated TSH)
+    icd10: E03.9
+    required:
+      - {analyte: tsh, direction: high}
+    base_confidence: 0.6
+    per_support: 0.0
+    max_confidence: 0.82
+    patient: "Your thyroid-stimulating hormone (TSH) is high, which can suggest an underactive thyroid."
+    clinician: "Elevated TSH. Obtain free T4 to distinguish subclinical vs overt hypothyroidism; consider anti-TPO."
+    next_steps: "Free T4 (± anti-TPO); repeat to confirm."
+
+  - id: hyperthyroidism
+    condition: Possible hyperthyroidism (suppressed TSH)
+    icd10: E05.90
+    required:
+      - {analyte: tsh, direction: low}
+    base_confidence: 0.55
+    per_support: 0.0
+    max_confidence: 0.8
+    patient: "Your TSH is low, which can suggest an overactive thyroid."
+    clinician: "Suppressed TSH. Obtain free T4/T3; consider causes of thyrotoxicosis."
+    next_steps: "Free T4/T3; clinical correlation."
+
+  - id: renal_impairment
+    condition: Renal impairment
+    icd10: N18.9
+    any_of:
+      - {analyte: creatinine, direction: high}
+      - {analyte: egfr, direction: low}
+    supporting:
+      - {analyte: bun, direction: high}
+    base_confidence: 0.6
+    per_support: 0.12
+    max_confidence: 0.9
+    patient: "Some kidney-function markers are outside the normal range, which can indicate reduced kidney function."
+    clinician: "Reduced renal function. Distinguish acute vs chronic (baseline creatinine/eGFR trend); assess volume, meds, obstruction; urinalysis/ACR."
+    next_steps: "Trend creatinine/eGFR; urinalysis + ACR; review nephrotoxins."
+
+  - id: hepatocellular_injury
+    condition: Hepatocellular injury
+    icd10: R74.0
+    any_of:
+      - {analyte: alt, direction: high}
+      - {analyte: ast, direction: high}
+    supporting:
+      - {analyte: total_bilirubin, direction: high}
+      - {analyte: alp, direction: high}
+    base_confidence: 0.55
+    per_support: 0.13
+    max_confidence: 0.88
+    patient: "Some liver enzymes are elevated, which can indicate the liver is irritated or inflamed."
+    clinician: "Transaminase elevation (hepatocellular pattern). Assess R-factor vs cholestatic; review alcohol, meds, viral/metabolic causes; consider imaging."
+    next_steps: "Hepatitis serologies, alcohol/med history; RUQ ultrasound if persistent."
+
+  - id: hyperkalemia
+    condition: Hyperkalemia
+    icd10: E87.5
+    required:
+      - {analyte: potassium, direction: high}
+    base_confidence: 0.75
+    per_support: 0.0
+    max_confidence: 0.92
+    patient: "Your potassium level is high. Very high potassium can affect the heart and needs prompt attention."
+    clinician: "Hyperkalemia. Exclude hemolysis/pseudohyperkalemia; obtain ECG if elevated; review renal function, meds (ACEi/ARB/K-sparing), and acid-base."
+    next_steps: "ECG if elevated/critical; recheck (hemolysis); review meds and renal function."
+
+  - id: hypokalemia
+    condition: Hypokalemia
+    icd10: E87.6
+    required:
+      - {analyte: potassium, direction: low}
+    base_confidence: 0.7
+    per_support: 0.0
+    max_confidence: 0.9
+    patient: "Your potassium level is low, which can cause muscle weakness or heart rhythm changes."
+    clinician: "Hypokalemia. Assess GI/renal losses, diuretics, Mg; ECG if significant; replete and identify cause."
+    next_steps: "Check magnesium; ECG if significant; identify losses."
+
+  - id: hyponatremia
+    condition: Hyponatremia
+    icd10: E87.1
+    required:
+      - {analyte: sodium, direction: low}
+    base_confidence: 0.65
+    per_support: 0.0
+    max_confidence: 0.88
+    patient: "Your sodium level is low. Depending on severity this can cause confusion or other symptoms."
+    clinician: "Hyponatremia. Classify by volume status and serum osmolality; consider SIADH, hypovolemia, meds; correct at a safe rate."
+    next_steps: "Serum/urine osms, urine Na, volume assessment."
+
+  - id: hypernatremia
+    condition: Hypernatremia
+    icd10: E87.0
+    required:
+      - {analyte: sodium, direction: high}
+    base_confidence: 0.65
+    per_support: 0.0
+    max_confidence: 0.85
+    patient: "Your sodium level is high, often related to dehydration or fluid balance."
+    clinician: "Hypernatremia. Assess water deficit and access to free water; consider DI if polyuric; correct at a safe rate."
+    next_steps: "Volume/free-water assessment; urine osmolality."
+
+  - id: vitamin_d_deficiency
+    condition: Vitamin D deficiency/insufficiency
+    icd10: E55.9
+    required:
+      - {analyte: vitamin_d, direction: low}
+    base_confidence: 0.7
+    per_support: 0.0
+    max_confidence: 0.85
+    patient: "Your vitamin D level is low, which is common and can affect bone health."
+    clinician: "Low 25-OH vitamin D. Consider supplementation per severity; assess bone health/risk factors."
+    next_steps: "Supplementation per severity; recheck in 3 months."
+
+  - id: hypercalcemia
+    condition: Hypercalcemia
+    icd10: E83.52
+    required:
+      - {analyte: calcium, direction: high}
+    base_confidence: 0.6
+    per_support: 0.0
+    max_confidence: 0.85
+    patient: "Your calcium level is high, which has several possible causes and may need follow-up."
+    clinician: "Hypercalcemia. Confirm with albumin-corrected/ionized Ca; check PTH to split PTH-mediated vs non-PTH causes."
+    next_steps: "Ionized/corrected Ca, PTH."
+
+  - id: hypocalcemia
+    condition: Hypocalcemia
+    icd10: E83.51
+    required:
+      - {analyte: calcium, direction: low}
+    base_confidence: 0.6
+    per_support: 0.0
+    max_confidence: 0.85
+    patient: "Your calcium level is low. Depending on severity this can cause tingling or cramps."
+    clinician: "Hypocalcemia. Correct for albumin/ionized; check PTH, Mg, vitamin D, renal function."
+    next_steps: "Corrected/ionized Ca, PTH, Mg, vitamin D."
+
+  - id: inflammation
+    condition: Elevated inflammatory marker
+    icd10: R79.82
+    required:
+      - {analyte: crp, direction: high}
+    base_confidence: 0.5
+    per_support: 0.0
+    max_confidence: 0.75
+    patient: "An inflammation marker (CRP) is elevated. This is nonspecific and can occur with infection or inflammation."
+    clinician: "Elevated CRP — nonspecific. Correlate clinically; consider infection/inflammatory/tissue injury sources."
+    next_steps: "Clinical correlation; source evaluation if warranted."

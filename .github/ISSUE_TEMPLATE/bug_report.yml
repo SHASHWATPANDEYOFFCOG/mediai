@@ -1,0 +1,79 @@
+name: 🐛 Bug Report
+description: Report something that isn't working as expected
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug! Please fill out the sections below so we can reproduce it quickly.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: When I upload a lab PDF, the glucose value is flagged normal but should be high…
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, including the endpoint or UI action and any sample input.
+      placeholder: |
+        1. POST /reports with sample_lab_report.txt
+        2. GET /reports/{id}
+        3. See flag = normal for glucose 180 mg/dL
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Parsing (Phase 1)
+        - Extraction / reference ranges (Phase 1)
+        - Reasoning (Phase 2)
+        - RAG / citations (Phase 3)
+        - Trends / assistant (Phase 4)
+        - Imaging (Phase 5)
+        - Platform / interop / compliance (Phase 6)
+        - Frontend (Next.js)
+        - Infra / Docker / deploy
+        - Other / unsure
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, Node version, CPU-only or GPU, Docker or manual.
+      placeholder: |
+        - OS: Windows 11
+        - Python: 3.11.9
+        - Node: 20.14
+        - Mode: CPU-only, manual (no Docker)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / screenshots
+      description: Paste any error output. **Redact all PHI and secrets first.**
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed any real patient data (PHI) and secrets from this report.
+          required: true

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mediai-web
+  namespace: mediai
+  labels: { app: mediai-web }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mediai-web } }
+  template:
+    metadata:
+      labels: { app: mediai-web }
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/your-org/mediai-web:latest   # build from frontend/Dockerfile
+          ports: [{ containerPort: 3000 }]
+          env:
+            - { name: NEXT_PUBLIC_API_BASE_URL, value: "https://mediai.example.com/api" }
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "1", memory: "1Gi" }
+          readinessProbe:
+            httpGet: { path: /, port: 3000 }
+            initialDelaySeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mediai-web, namespace: mediai }
+spec:
+  selector: { app: mediai-web }
+  ports: [{ port: 3000, targetPort: 3000 }]

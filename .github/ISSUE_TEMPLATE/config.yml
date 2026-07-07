@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions & discussion
+    url: https://github.com/SHASHWATPANDEYOFFCOG/mediai/discussions
+    about: Ask questions and discuss ideas here instead of opening an issue.
+  - name: 🔒 Report a security vulnerability
+    url: mailto:Shashwatpandeyoffcog3039@gmail.com
+    about: Please email security issues privately — do NOT open a public issue.

@@ -1,0 +1,16 @@
+{
+  "description": "RAGAS-style gold set for the MediAI knowledge base. in_scope items list relevant chunk ids and expected answer keywords; out_of_scope items must be abstained on.",
+  "items": [
+    {"question": "What does a low hemoglobin level mean?", "relevant": ["anemia-overview", "hemoglobin-reference", "hematocrit"], "keywords": ["anemia", "hemoglobin"], "out_of_scope": false},
+    {"question": "What HbA1c level indicates diabetes?", "relevant": ["diabetes-hba1c"], "keywords": ["6.5", "diabetes"], "out_of_scope": false},
+    {"question": "Is a high potassium level dangerous?", "relevant": ["hyperkalemia"], "keywords": ["potassium", "heart"], "out_of_scope": false},
+    {"question": "What is eGFR and what value is low?", "relevant": ["ckd-egfr-creatinine"], "keywords": ["kidney", "60"], "out_of_scope": false},
+    {"question": "What causes a low platelet count?", "relevant": ["thrombocytopenia"], "keywords": ["platelet", "bleeding"], "out_of_scope": false},
+    {"question": "What does a high TSH indicate?", "relevant": ["hypothyroidism-tsh"], "keywords": ["thyroid", "hypothyroid"], "out_of_scope": false},
+    {"question": "What is LDL cholesterol?", "relevant": ["dyslipidemia-ldl-hdl"], "keywords": ["cholesterol", "ldl"], "out_of_scope": false},
+    {"question": "What is vitamin D deficiency?", "relevant": ["vitamin-d-deficiency"], "keywords": ["vitamin", "bone"], "out_of_scope": false},
+    {"question": "What does an elevated ALT mean for the liver?", "relevant": ["liver-enzymes-alt-ast"], "keywords": ["liver", "enzyme"], "out_of_scope": false},
+    {"question": "What is the capital of France?", "relevant": [], "keywords": [], "out_of_scope": true},
+    {"question": "How do I change a flat tire on my car?", "relevant": [], "keywords": [], "out_of_scope": true}
+  ]
+}

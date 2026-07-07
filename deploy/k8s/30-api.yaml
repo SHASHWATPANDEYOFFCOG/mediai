@@ -1,0 +1,44 @@
+# CPU-bound API (parsing / extraction / reasoning-CPU / RAG-CPU). Scales independently of the GPU
+# inference pool via the HPA in 60-hpa.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mediai-api
+  namespace: mediai
+  labels: { app: mediai-api }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mediai-api } }
+  template:
+    metadata:
+      labels: { app: mediai-api }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/your-org/mediai-api:latest   # build from backend/Dockerfile
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: mediai-config }
+            - secretRef: { name: mediai-secrets }
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits: { cpu: "2", memory: "4Gi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mediai-api, namespace: mediai }
+spec:
+  selector: { app: mediai-api }
+  ports: [{ port: 8000, targetPort: 8000 }]

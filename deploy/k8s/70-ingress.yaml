@@ -1,0 +1,28 @@
+# TLS-terminating ingress. Routes /api → API, everything else → web. Assumes an ingress controller
+# (nginx/ALB) + cert-manager for TLS. Adjust host + annotations for your controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mediai
+  namespace: mediai
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["mediai.example.com"]
+      secretName: mediai-tls
+  rules:
+    - host: mediai.example.com
+      http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service: { name: mediai-api, port: { number: 8000 } }
+          - path: /()(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service: { name: mediai-web, port: { number: 3000 } }

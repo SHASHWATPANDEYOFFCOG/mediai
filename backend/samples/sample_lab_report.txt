@@ -1,0 +1,33 @@
+CITY GENERAL HOSPITAL — LABORATORY REPORT  (SYNTHETIC / DEMO DATA)
+================================================================
+
+Patient Name: Jane Q. Public
+MRN: 00123456
+Age: 54
+Sex: Male
+Collected: 07/01/2026
+Ordering Provider: Dr. A. Smith
+
+COMPLETE BLOOD COUNT & CHEMISTRY PANEL
+
+Test                  | Result | Unit      | Reference Range
+--------------------- | ------ | --------- | ---------------
+Hemoglobin            | 9.2    | g/dL      | 13.5 - 17.5
+Hematocrit            | 31     | %         | 41 - 50
+WBC                   | 13.5   | 10^3/uL   | 4.0 - 11.0
+Platelets             | 95     | 10^3/uL   | 150 - 400
+Glucose (Fasting)     | 148    | mg/dL     | 70 - 99
+Hemoglobin A1c        | 7.8    | %         | 4.0 - 5.6
+Creatinine            | 1.10   | mg/dL     | 0.74 - 1.35
+Sodium                | 134    | mmol/L    | 135 - 145
+Potassium             | 6.8    | mmol/L    | 3.5 - 5.1
+ALT (SGPT)            | 62     | U/L       | 7 - 55
+Total Cholesterol     | 245    | mg/dL     | < 200
+LDL Cholesterol       | 165    | mg/dL     | < 100
+HDL Cholesterol       | 38     | mg/dL     | > 40
+TSH                   | 5.2    | mIU/L     | 0.4 - 4.0
+Vitamin D (25-OH)     | 18     | ng/mL     | 30 - 100
+
+Notes: Fasting sample. Follow-up recommended per ordering provider.
+
+*** This is synthetic demonstration data. Not a real patient. ***

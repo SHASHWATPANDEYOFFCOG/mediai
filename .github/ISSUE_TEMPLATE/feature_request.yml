@@ -1,0 +1,53 @@
+name: 💡 Feature Request
+description: Suggest an idea or enhancement for MediAI
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! Please describe the problem before the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What problem does this solve? Who benefits?
+      placeholder: As a clinician, I can't see how a value trended over the last 3 reports…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe what you'd like to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you thought about and why you ruled them out.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Related area
+      options:
+        - Parsing (Phase 1)
+        - Extraction / reference ranges (Phase 1)
+        - Reasoning (Phase 2)
+        - RAG / citations (Phase 3)
+        - Trends / assistant (Phase 4)
+        - Imaging (Phase 5)
+        - Platform / interop / compliance (Phase 6)
+        - Frontend (Next.js)
+        - Infra / Docker / deploy
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety consideration
+      options:
+        - label: This feature preserves the "decision support, not diagnosis" stance (no diagnostic claims, disclaimers intact).
+          required: true

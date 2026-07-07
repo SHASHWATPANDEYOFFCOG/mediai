@@ -1,0 +1,34 @@
+# Non-secret config. Secrets (JWT secret, DB/object-store creds) MUST come from a real secret
+# manager (External Secrets Operator, AWS/GCP/Azure CSI driver) — the Secret below is a DEV
+# placeholder only. Never commit real secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mediai-config
+  namespace: mediai
+data:
+  MEDIAI_ENV: "production"
+  MEDIAI_LOG_LEVEL: "INFO"
+  MEDIAI_CORS_ORIGINS: "https://mediai.example.com"
+  MEDIAI_DATABASE_URL: "postgresql+psycopg://mediai:mediai@postgres:5432/mediai"
+  MEDIAI_REDIS_URL: "redis://redis:6379/0"
+  MEDIAI_QDRANT_URL: "http://qdrant:6333"
+  MEDIAI_PARSER_BACKEND: "auto"
+  # Phase 2/3/5 default to CPU; flip these when the GPU node pool + vLLM are available.
+  MEDIAI_REASONING_BACKEND: "auto"
+  MEDIAI_RAG_EMBEDDER: "auto"
+  MEDIAI_RAG_GENERATOR: "auto"
+  MEDIAI_IMAGING_BACKEND: "auto"
+  MEDIAI_VLLM_URL: "http://vllm:8001/v1"
+  MEDIAI_RATE_LIMIT_ENABLED: "true"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mediai-secrets
+  namespace: mediai
+type: Opaque
+stringData:
+  # DEV PLACEHOLDER — replace via a secret manager in production.
+  MEDIAI_JWT_SECRET: "REPLACE_ME_WITH_A_MANAGED_SECRET"
+  HUGGING_FACE_HUB_TOKEN: ""

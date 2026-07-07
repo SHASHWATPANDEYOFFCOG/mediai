@@ -1,0 +1,362 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MediAI reference ranges — DATA, not code.
+#
+# Editing THIS file changes MediAI's medical behavior. No code change required.
+#
+# ⚠️  DEMONSTRATION VALUES ONLY. These ranges are compiled from public educational
+#     sources for a portfolio prototype. They are NOT clinically validated, vary by
+#     lab/assay/population, and MUST NOT be used for real clinical decisions.
+#
+# Schema per analyte:
+#   display_name    Human label shown in the UI.
+#   loinc           LOINC code for the measurement (best-effort).
+#   canonical_unit  Unit all values are normalized to before range checks.
+#   synonyms        Lowercased names/abbreviations matched during extraction.
+#   unit_aliases    Map of lowercased reported-unit -> multiplier to CONVERT the value
+#                   INTO canonical_unit. (canonical_value = reported_value * multiplier)
+#   ranges          Age/sex-adjusted bands. Selection picks the first band whose
+#                   age window contains the patient age and whose sex matches
+#                   (or sex: any). Bounds may be null (one-sided reference, e.g. HDL).
+#                     sex:            any | male | female
+#                     age_min/age_max Inclusive age window in years.
+#                     low/high        Normal band. null = unbounded on that side.
+#                     critical_low/critical_high  Panic thresholds (optional).
+#                     source          Provenance string for auditability.
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "2026-07-01"
+source_note: >
+  Demonstration reference ranges for the MediAI portfolio prototype. Compiled from public
+  educational references (e.g. MedlinePlus, StatPearls, common lab handbooks). Not clinically
+  validated. Do not use for diagnosis or treatment.
+
+analytes:
+
+  # ── Complete Blood Count ────────────────────────────────────────────────────
+  hemoglobin:
+    display_name: Hemoglobin
+    loinc: "718-7"
+    canonical_unit: g/dL
+    synonyms: [hemoglobin, haemoglobin, hgb, hb]
+    unit_aliases:
+      "g/dl": 1.0
+      "g/l": 0.1
+      "mmol/l": 1.611   # Hb mmol/L → g/dL (per-tetramer factor, approx)
+    ranges:
+      - {sex: any,    age_min: 0.5, age_max: 4.99,  low: 11.0, high: 14.0, critical_low: 7.0, critical_high: 20.0, source: "pediatric demo range"}
+      - {sex: any,    age_min: 5.0, age_max: 11.99, low: 11.5, high: 15.5, critical_low: 7.0, critical_high: 20.0, source: "pediatric demo range"}
+      - {sex: male,   age_min: 12.0, age_max: 17.99, low: 13.0, high: 16.0, critical_low: 7.0, critical_high: 20.0, source: "adolescent demo range"}
+      - {sex: female, age_min: 12.0, age_max: 17.99, low: 12.0, high: 16.0, critical_low: 7.0, critical_high: 20.0, source: "adolescent demo range"}
+      - {sex: male,   age_min: 18.0, age_max: 120.0, low: 13.5, high: 17.5, critical_low: 7.0, critical_high: 20.0, source: "adult male demo range"}
+      - {sex: female, age_min: 18.0, age_max: 120.0, low: 12.0, high: 15.5, critical_low: 7.0, critical_high: 20.0, source: "adult female demo range"}
+
+  hematocrit:
+    display_name: Hematocrit
+    loinc: "4544-3"
+    canonical_unit: "%"
+    synonyms: [hematocrit, haematocrit, hct, pcv]
+    unit_aliases:
+      "%": 1.0
+      "l/l": 100.0
+      "fraction": 100.0
+    ranges:
+      - {sex: male,   age_min: 18.0, age_max: 120.0, low: 41.0, high: 50.0, source: "adult male demo range"}
+      - {sex: female, age_min: 18.0, age_max: 120.0, low: 36.0, high: 44.0, source: "adult female demo range"}
+      - {sex: any,    age_min: 0.0,  age_max: 17.99, low: 35.0, high: 45.0, source: "pediatric demo range"}
+
+  wbc:
+    display_name: White Blood Cell Count
+    loinc: "6690-2"
+    canonical_unit: 10^3/uL
+    synonyms: [wbc, white blood cell, white blood cells, leukocytes, leucocytes, tlc, total leukocyte count]
+    unit_aliases:
+      "10^3/ul": 1.0
+      "10*3/ul": 1.0
+      "k/ul": 1.0
+      "x10^9/l": 1.0
+      "10^9/l": 1.0
+      "/ul": 0.001
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 4.0, high: 11.0, critical_low: 1.0, critical_high: 30.0, source: "adult demo range"}
+
+  platelets:
+    display_name: Platelet Count
+    loinc: "777-3"
+    canonical_unit: 10^3/uL
+    synonyms: [platelets, platelet count, plt, thrombocytes]
+    unit_aliases:
+      "10^3/ul": 1.0
+      "10*3/ul": 1.0
+      "k/ul": 1.0
+      "x10^9/l": 1.0
+      "10^9/l": 1.0
+      "/ul": 0.001
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 150.0, high: 400.0, critical_low: 20.0, critical_high: 1000.0, source: "adult demo range"}
+
+  rbc:
+    display_name: Red Blood Cell Count
+    loinc: "789-8"
+    canonical_unit: 10^6/uL
+    synonyms: [rbc, red blood cell, red blood cells, erythrocytes]
+    unit_aliases:
+      "10^6/ul": 1.0
+      "x10^12/l": 1.0
+      "10^12/l": 1.0
+    ranges:
+      - {sex: male,   age_min: 18.0, age_max: 120.0, low: 4.5, high: 5.9, source: "adult male demo range"}
+      - {sex: female, age_min: 18.0, age_max: 120.0, low: 4.1, high: 5.1, source: "adult female demo range"}
+
+  # ── Metabolic panel ─────────────────────────────────────────────────────────
+  glucose_fasting:
+    display_name: Glucose (Fasting)
+    loinc: "1558-6"
+    canonical_unit: mg/dL
+    synonyms: [fasting glucose, glucose fasting, fasting blood sugar, fbs, fasting plasma glucose, glucose]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 18.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 70.0, high: 99.0, critical_low: 40.0, critical_high: 400.0, source: "ADA-style fasting demo range"}
+
+  hba1c:
+    display_name: Hemoglobin A1c
+    loinc: "4548-4"
+    canonical_unit: "%"
+    synonyms: [hba1c, hb a1c, hemoglobin a1c, a1c, glycated hemoglobin, glycosylated hemoglobin]
+    unit_aliases:
+      "%": 1.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 4.0, high: 5.6, critical_high: 14.0, source: "normoglycemic demo range (>=6.5% = diabetes range)"}
+
+  creatinine:
+    display_name: Creatinine
+    loinc: "2160-0"
+    canonical_unit: mg/dL
+    synonyms: [creatinine, creat, serum creatinine]
+    unit_aliases:
+      "mg/dl": 1.0
+      "umol/l": 0.011312
+      "µmol/l": 0.011312
+    ranges:
+      - {sex: male,   age_min: 18.0, age_max: 120.0, low: 0.74, high: 1.35, critical_high: 8.0, source: "adult male demo range"}
+      - {sex: female, age_min: 18.0, age_max: 120.0, low: 0.59, high: 1.04, critical_high: 8.0, source: "adult female demo range"}
+
+  egfr:
+    display_name: eGFR
+    loinc: "62238-1"
+    canonical_unit: mL/min/1.73m2
+    synonyms: [egfr, gfr, estimated gfr, estimated glomerular filtration rate]
+    unit_aliases:
+      "ml/min/1.73m2": 1.0
+      "ml/min/1.73 m2": 1.0
+      "ml/min": 1.0
+    ranges:
+      # One-sided: below 90 is progressively abnormal; no meaningful upper bound.
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 90.0, high: null, critical_low: 15.0, source: "KDIGO-style demo threshold"}
+
+  bun:
+    display_name: Blood Urea Nitrogen
+    loinc: "3094-0"
+    canonical_unit: mg/dL
+    synonyms: [bun, blood urea nitrogen, urea nitrogen]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 2.8   # urea mmol/L → BUN mg/dL
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 7.0, high: 20.0, source: "adult demo range"}
+
+  sodium:
+    display_name: Sodium
+    loinc: "2951-2"
+    canonical_unit: mmol/L
+    synonyms: [sodium, "na", "na+"]
+    unit_aliases:
+      "mmol/l": 1.0
+      "meq/l": 1.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 135.0, high: 145.0, critical_low: 120.0, critical_high: 160.0, source: "adult demo range"}
+
+  potassium:
+    display_name: Potassium
+    loinc: "2823-3"
+    canonical_unit: mmol/L
+    synonyms: [potassium, "k", "k+"]
+    unit_aliases:
+      "mmol/l": 1.0
+      "meq/l": 1.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 3.5, high: 5.1, critical_low: 2.5, critical_high: 6.5, source: "adult demo range"}
+
+  chloride:
+    display_name: Chloride
+    loinc: "2075-0"
+    canonical_unit: mmol/L
+    synonyms: [chloride, "cl", "cl-"]
+    unit_aliases:
+      "mmol/l": 1.0
+      "meq/l": 1.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 98.0, high: 107.0, source: "adult demo range"}
+
+  bicarbonate:
+    display_name: Bicarbonate
+    loinc: "1963-8"
+    canonical_unit: mmol/L
+    synonyms: [bicarbonate, hco3, "co2", carbon dioxide]
+    unit_aliases:
+      "mmol/l": 1.0
+      "meq/l": 1.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 22.0, high: 29.0, source: "adult demo range"}
+
+  calcium:
+    display_name: Calcium
+    loinc: "17861-6"
+    canonical_unit: mg/dL
+    synonyms: [calcium, "ca", "ca2+"]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 4.008
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 8.6, high: 10.3, critical_low: 6.0, critical_high: 13.0, source: "adult demo range"}
+
+  # ── Liver panel ─────────────────────────────────────────────────────────────
+  total_bilirubin:
+    display_name: Total Bilirubin
+    loinc: "1975-2"
+    canonical_unit: mg/dL
+    synonyms: [total bilirubin, bilirubin total, "t. bilirubin", tbili, bilirubin]
+    unit_aliases:
+      "mg/dl": 1.0
+      "umol/l": 0.05847
+      "µmol/l": 0.05847
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 0.1, high: 1.2, source: "adult demo range"}
+
+  alt:
+    display_name: ALT (SGPT)
+    loinc: "1742-6"
+    canonical_unit: U/L
+    synonyms: [alt, sgpt, alanine aminotransferase, "alt (sgpt)"]
+    unit_aliases:
+      "u/l": 1.0
+      "iu/l": 1.0
+    ranges:
+      - {sex: male,   age_min: 18.0, age_max: 120.0, low: 7.0, high: 55.0, source: "adult male demo range"}
+      - {sex: female, age_min: 18.0, age_max: 120.0, low: 7.0, high: 45.0, source: "adult female demo range"}
+
+  ast:
+    display_name: AST (SGOT)
+    loinc: "1920-8"
+    canonical_unit: U/L
+    synonyms: [ast, sgot, aspartate aminotransferase, "ast (sgot)"]
+    unit_aliases:
+      "u/l": 1.0
+      "iu/l": 1.0
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 8.0, high: 48.0, source: "adult demo range"}
+
+  alp:
+    display_name: Alkaline Phosphatase
+    loinc: "6768-6"
+    canonical_unit: U/L
+    synonyms: [alp, alkaline phosphatase, alk phos]
+    unit_aliases:
+      "u/l": 1.0
+      "iu/l": 1.0
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 40.0, high: 129.0, source: "adult demo range"}
+
+  albumin:
+    display_name: Albumin
+    loinc: "1751-7"
+    canonical_unit: g/dL
+    synonyms: [albumin, alb]
+    unit_aliases:
+      "g/dl": 1.0
+      "g/l": 0.1
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 3.5, high: 5.0, source: "adult demo range"}
+
+  # ── Lipids (one-sided targets; higher/lower is the concern) ──────────────────
+  total_cholesterol:
+    display_name: Total Cholesterol
+    loinc: "2093-3"
+    canonical_unit: mg/dL
+    synonyms: [total cholesterol, cholesterol total, cholesterol]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 38.67
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: null, high: 200.0, source: "desirable <200 mg/dL (demo)"}
+
+  ldl:
+    display_name: LDL Cholesterol
+    loinc: "13457-7"
+    canonical_unit: mg/dL
+    synonyms: [ldl, ldl cholesterol, ldl-c, "ldl calculated"]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 38.67
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: null, high: 100.0, source: "optimal <100 mg/dL (demo)"}
+
+  hdl:
+    display_name: HDL Cholesterol
+    loinc: "2085-9"
+    canonical_unit: mg/dL
+    synonyms: [hdl, hdl cholesterol, hdl-c]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 38.67
+    ranges:
+      # One-sided the other way: LOW HDL is the concern; no upper flag.
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 40.0, high: null, source: "low <40 mg/dL is a risk factor (demo)"}
+
+  triglycerides:
+    display_name: Triglycerides
+    loinc: "2571-8"
+    canonical_unit: mg/dL
+    synonyms: [triglycerides, tg, trig]
+    unit_aliases:
+      "mg/dl": 1.0
+      "mmol/l": 88.57
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: null, high: 150.0, source: "normal <150 mg/dL (demo)"}
+
+  # ── Endocrine / inflammation / vitamins ─────────────────────────────────────
+  tsh:
+    display_name: TSH
+    loinc: "3016-3"
+    canonical_unit: mIU/L
+    synonyms: [tsh, thyroid stimulating hormone, thyrotropin]
+    unit_aliases:
+      "miu/l": 1.0
+      "uiu/ml": 1.0
+      "µiu/ml": 1.0
+      "miu/ml": 1000.0
+    ranges:
+      - {sex: any, age_min: 18.0, age_max: 120.0, low: 0.4, high: 4.0, source: "adult demo range"}
+
+  crp:
+    display_name: C-Reactive Protein
+    loinc: "1988-5"
+    canonical_unit: mg/L
+    synonyms: [crp, c-reactive protein, c reactive protein]
+    unit_aliases:
+      "mg/l": 1.0
+      "mg/dl": 10.0
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: null, high: 3.0, source: "low cardiovascular risk <3 mg/L (demo)"}
+
+  vitamin_d:
+    display_name: Vitamin D (25-OH)
+    loinc: "62292-8"
+    canonical_unit: ng/mL
+    synonyms: [vitamin d, 25-hydroxyvitamin d, 25-oh vitamin d, "25(oh)d", vit d]
+    unit_aliases:
+      "ng/ml": 1.0
+      "nmol/l": 0.4006
+    ranges:
+      - {sex: any, age_min: 0.0, age_max: 120.0, low: 30.0, high: 100.0, critical_low: 10.0, source: "sufficiency 30-100 ng/mL (demo)"}

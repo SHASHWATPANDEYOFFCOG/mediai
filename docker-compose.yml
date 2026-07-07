@@ -1,0 +1,114 @@
+# MediAI local development stack.
+# CPU-only by default: API + Postgres + Redis + Qdrant + MinIO.
+# GPU inference (Phase 2 reasoning) is gated behind the `gpu` profile so this file
+# runs on a CPU-only laptop.  Trade-off: one compose file for both worlds keeps the
+# dev/prod gap small; the cost is a couple of profile flags to remember.
+
+name: mediai
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      # In-container service names override localhost defaults from .env
+      MEDIAI_DATABASE_URL: postgresql+psycopg://mediai:mediai@postgres:5432/mediai
+      MEDIAI_REDIS_URL: redis://redis:6379/0
+      MEDIAI_QDRANT_URL: http://qdrant:6333
+      MEDIAI_S3_ENDPOINT: http://minio:9000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      qdrant:
+        condition: service_started
+    volumes:
+      - ./backend:/app          # live reload in dev
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mediai
+      POSTGRES_PASSWORD: mediai
+      POSTGRES_DB: mediai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mediai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"   # HTTP + dashboard
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrantdata:/qdrant/storage
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # console
+    volumes:
+      - miniodata:/data
+
+  # ── Phase 2 reasoning server (GPU only). Start with: docker compose --profile gpu up ──
+  vllm:
+    image: vllm/vllm-openai:latest
+    profiles: ["gpu"]
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-}
+    # MedGemma ships under HAI-DEF terms (not Apache/MIT) — accept the license on HF first.
+    command: >
+      --model google/medgemma-1.5-4b-it
+      --port 8001
+      --max-model-len 8192
+    ports:
+      - "8001:8001"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  pgdata:
+  redisdata:
+  qdrantdata:
+  miniodata:

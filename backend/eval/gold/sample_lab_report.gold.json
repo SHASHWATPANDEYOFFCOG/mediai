@@ -1,0 +1,21 @@
+{
+  "document": "samples/sample_lab_report.txt",
+  "patient": { "age": 54, "sex": "male" },
+  "labels": [
+    { "analyte": "hemoglobin",        "value": 9.2,   "unit": "g/dL",    "flag": "low" },
+    { "analyte": "hematocrit",        "value": 31,    "unit": "%",       "flag": "low" },
+    { "analyte": "wbc",               "value": 13.5,  "unit": "10^3/uL", "flag": "high" },
+    { "analyte": "platelets",         "value": 95,    "unit": "10^3/uL", "flag": "low" },
+    { "analyte": "glucose_fasting",   "value": 148,   "unit": "mg/dL",   "flag": "high" },
+    { "analyte": "hba1c",             "value": 7.8,   "unit": "%",       "flag": "high" },
+    { "analyte": "creatinine",        "value": 1.10,  "unit": "mg/dL",   "flag": "normal" },
+    { "analyte": "sodium",            "value": 134,   "unit": "mmol/L",  "flag": "low" },
+    { "analyte": "potassium",         "value": 6.8,   "unit": "mmol/L",  "flag": "critical_high" },
+    { "analyte": "alt",               "value": 62,    "unit": "U/L",     "flag": "high" },
+    { "analyte": "total_cholesterol", "value": 245,   "unit": "mg/dL",   "flag": "high" },
+    { "analyte": "ldl",               "value": 165,   "unit": "mg/dL",   "flag": "high" },
+    { "analyte": "hdl",               "value": 38,    "unit": "mg/dL",   "flag": "low" },
+    { "analyte": "tsh",               "value": 5.2,   "unit": "mIU/L",   "flag": "high" },
+    { "analyte": "vitamin_d",         "value": 18,    "unit": "ng/mL",   "flag": "low" }
+  ]
+}

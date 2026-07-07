@@ -1,0 +1,47 @@
+# GPU inference server (Phase 2/3/5 models: MedGemma, and optionally MedSigLIP/MedCPT servers).
+# Scheduled onto the GPU node pool via nodeSelector + tolerations, isolated from CPU workloads.
+# Apply only once a GPU node pool exists (see terraform/). Then flip the *_BACKEND config values.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: mediai
+  labels: { app: vllm }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: vllm } }
+  template:
+    metadata:
+      labels: { app: vllm }
+    spec:
+      nodeSelector:
+        cloud.google.com/gke-accelerator: nvidia-l4   # or eks: nvidia.com/gpu present
+      tolerations:
+        - key: "nvidia.com/gpu"
+          operator: "Exists"
+          effect: "NoSchedule"
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:latest
+          args:
+            - "--model=google/medgemma-1.5-4b-it"   # HAI-DEF license — accept on HF first
+            - "--port=8001"
+            - "--max-model-len=8192"
+          ports: [{ containerPort: 8001 }]
+          env:
+            - name: HUGGING_FACE_HUB_TOKEN
+              valueFrom:
+                secretKeyRef: { name: mediai-secrets, key: HUGGING_FACE_HUB_TOKEN }
+          resources:
+            limits:
+              nvidia.com/gpu: "1"
+              memory: "24Gi"
+            requests:
+              memory: "16Gi"
+---
+apiVersion: v1
+kind: Service
+metadata: { name: vllm, namespace: mediai }
+spec:
+  selector: { app: vllm }
+  ports: [{ port: 8001, targetPort: 8001 }]
