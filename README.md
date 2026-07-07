@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/SHASHWATPANDEYOFFCOG/mediai/actions/workflows/ci.yml/badge.svg)](https://github.com/SHASHWATPANDEYOFFCOG/mediai/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-informational.svg)](https://github.com/SHASHWATPANDEYOFFCOG/mediai/releases)
+[![Version](https://img.shields.io/badge/version-1.0.0-informational.svg)](https://github.com/SHASHWATPANDEYOFFCOG/mediai/releases)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](backend/pyproject.toml)
 [![Next.js 14](https://img.shields.io/badge/Next.js-14-000000.svg?logo=next.js&logoColor=white)](frontend/package.json)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)

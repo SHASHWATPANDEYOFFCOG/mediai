@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mediai-backend"
-version = "0.1.0"
+version = "1.0.0"
 description = "MediAI — Clinical Decision Support System (Phase 1: parse → extract → flag)"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
